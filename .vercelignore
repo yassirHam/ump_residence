@@ -1,0 +1,16 @@
+/.venv
+/node_modules
+/dist
+/tmp_frames
+/frontend-desings
+/outputs_preparation
+/docs
+/data
+/scripts
+/tests
+/*.pdf
+/*.xlsx
+/*.py
+/*.txt
+*.log
+/rapport-simulation-thermique-residanat.htm.html

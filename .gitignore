@@ -1,0 +1,27 @@
+# Dependencies & build outputs
+node_modules/
+/.venv/
+/dist/
+/.vercel/
+/tmp_frames/
+/ppt_build/
+/ppt/
+/_archive/
+/tasks/
+
+# Raw source data & heavy media (excluded from repo)
+/data/
+/frontend-desings/
+/outputs_preparation/
+/*.pdf
+/*.xlsx
+/*.pptx
+/*.txt
+
+# Logs & LaTeX build artifacts
+*.log
+*.aux
+*.out
+*.toc
+.DS_Store
+Thumbs.db

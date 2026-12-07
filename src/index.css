@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+/*
+  Palette: sampled from the architect's render (public/plans/hero-render.webp,
+  k-means in scripts/palette_from_render.py) and snapped to the nearest
+  Radix Colors steps (github.com/radix-ui/colors). See docs/design-system.md.
+*/
+@theme static {
+  --color-night: #11130c;      /* lime dark 1, render foliage shadow (#151d11) */
+  --color-night-2: #151a10;    /* lime dark 2 */
+  --color-night-3: #212220;    /* olive dark 3 */
+  --color-rule: #383a36;       /* olive dark 6 */
+  --color-rule-strong: #454843;/* olive dark 7 */
+  --color-mute: #687066;       /* olive dark 9 */
+  --color-soft: #afb5ad;       /* olive dark 11 ~ render concrete */
+  --color-paper: #eceeec;      /* olive dark 12 */
+  --color-plaster: #f2f0e7;    /* gold 3 ~ render white bands */
+  --color-timber: #a39073;     /* gold dark 10 ~ render timber louvers */
+  --color-timber-hi: #cbb99f;  /* gold dark 11 */
+  --color-track: #197cae;      /* sky dark 8 ~ render athletics track */
+  --color-track-hi: #75c7f0;   /* sky dark 11 */
+  --color-ember: #ec6142;      /* tomato dark 10, heat / overheating */
+  --color-ember-hi: #ff977d;   /* tomato dark 11 */
+  --color-leaf: #bde56c;       /* lime dark 11, internal gains */
+  --color-track-deep: #1f6692; /* sky dark 7 */
+  --color-grid: #2a2c27;       /* chart grid lines */
+  --color-zone-mid: #3a3c36;   /* zone map, intermediate floor */
+  --color-zone-ground: #6f746b;/* zone map, on ground */
+  --color-hover: rgba(236, 238, 236, 0.05);
+  --color-shadow: rgba(0, 0, 0, 0.8);
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  /* Engineer's handwriting, used only on the pencil sketch of the before/after slider */
+  --font-hand: "Architects Daughter", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+/*
+  Light mode: same roles, Radix light steps (olive, gold, sky, tomato, lime).
+  .theme-dark keeps the construction story (a night-to-dawn film) dark in both modes.
+*/
+html.light {
+  color-scheme: light;
+  --color-night: #f8faf8;      /* olive 2 */
+  --color-night-2: #fcfdfc;    /* olive 1, raised surfaces */
+  --color-night-3: #eff1ef;    /* olive 3 */
+  --color-rule: #d7dad7;       /* olive 6 */
+  --color-rule-strong: #cccfcc;/* olive 7 */
+  --color-mute: #7f847d;       /* olive 10 */
+  --color-soft: #60655f;       /* olive 11 */
+  --color-paper: #1d211c;      /* olive 12 */
+  --color-timber: #978365;     /* gold 9 */
+  --color-timber-hi: #71624b;  /* gold 11 */
+  --color-track: #60b3d7;      /* sky 8 */
+  --color-track-hi: #00749e;   /* sky 11 */
+  --color-track-deep: #1d3e56; /* sky 12 */
+  --color-ember: #e54d2e;      /* tomato 9 */
+  --color-ember-hi: #d13415;   /* tomato 11 */
+  --color-leaf: #5c7c2f;       /* lime 11 */
+  --color-grid: #e7e9e7;       /* olive 4 */
+  --color-zone-mid: #cccfcc;
+  --color-zone-ground: #898e87;
+  --color-hover: rgba(29, 33, 28, 0.05);
+  --color-shadow: rgba(29, 33, 28, 0.16);
+}
+html.light .theme-dark {
+  color-scheme: dark;
+  --color-night: #11130c;
+  --color-night-2: #151a10;
+  --color-night-3: #212220;
+  --color-rule: #383a36;
+  --color-rule-strong: #454843;
+  --color-mute: #687066;
+  --color-soft: #afb5ad;
+  --color-paper: #eceeec;
+  --color-timber: #a39073;
+  --color-timber-hi: #cbb99f;
+  --color-track: #197cae;
+  --color-track-hi: #75c7f0;
+  --color-track-deep: #1f6692;
+  --color-ember: #ec6142;
+  --color-ember-hi: #ff977d;
+  --color-leaf: #bde56c;
+  --color-grid: #2a2c27;
+  --color-hover: rgba(236, 238, 236, 0.05);
+  --color-shadow: rgba(0, 0, 0, 0.8);
+  color: var(--color-paper);
+}
+
+html {
+  transition: background-color 0.3s ease;
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-timber) 45%, transparent);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-timber-hi);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Wide display face: Archivo at its widest width axis, light weight */
+.display {
+  font-variation-settings: "wdth" 125;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.display-tight {
+  font-variation-settings: "wdth" 112;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.narrow {
+  font-variation-settings: "wdth" 75;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Range input */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-timber-hi) 0 var(--fill, 50%),
+    var(--color-rule-strong) var(--fill, 50%) 100%
+  );
+}
+input[type="range"].range::-moz-range-track {
+  height: 2px;
+  background: var(--color-rule-strong);
+}
+input[type="range"].range::-moz-range-progress {
+  height: 2px;
+  background: var(--color-timber-hi);
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  border: 3px solid var(--color-night);
+  box-shadow: 0 0 0 1px var(--color-timber-hi);
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  border: 3px solid var(--color-night);
+  box-shadow: 0 0 0 1px var(--color-timber-hi);
+}
+
+.panel-in {
+  animation: panel-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes drip {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* Recharts tooltip reset */
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Before/after sketch: pencil strokes draw themselves in, then the handwriting appears */
+.sketch-notes path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 900ms cubic-bezier(0.6, 0, 0.3, 1); }
+.sketch-notes text { opacity: 0; transition: opacity 500ms ease-out; }
+.sketch-notes.is-drawn path { stroke-dashoffset: 0; }
+.sketch-notes.is-drawn text { opacity: 0.92; }
+@media (prefers-reduced-motion: reduce) { .sketch-notes path, .sketch-notes text { transition: none; } }

@@ -1,0 +1,403 @@
+1\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+% Palette sobre d'ingénierie énergétique
+\definecolor{NavyDark}{HTML}{13293D}
+\definecolor{TealAccent}{HTML}{1F7A7A}
+\definecolor{AmberAccent}{HTML}{C66B1F}
+\definecolor{SoftBg}{HTML}{F4F6F8}
+\definecolor{WarmBg}{HTML}{FDF6EC}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{TextMuted}{HTML}{475569}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyDark,
+  urlcolor=TealAccent,
+  pdftitle={Guide des scripts Python, mesures et graphiques - Résidanat UMP Oujda},
+  pdfauthor={Projet Efficacité Énergétique - UMP Oujda}
+}
+
+% Style des titres
+\titleformat{\section}
+  {\Large\bfseries\color{NavyDark}}
+  {\thesection.}{0.6em}{}[\vspace{2pt}\color{BorderGray}\titlerule]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{TealAccent}}
+  {\thesubsection}{0.5em}{}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{TextMuted}Résidanat UMP Oujda (R+2) — Guide des scripts Python \& graphiques}
+\fancyhead[R]{\small\color{TextMuted}Module Efficacité Énergétique}
+\fancyfoot[C]{\small\color{TextMuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Encadré pédagogique simple sans dépendance lourde
+\newcommand{\encadre}[2]{%
+  \par\medskip
+  \noindent\fcolorbox{NavyDark!40}{SoftBg}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{4pt}
+      \textbf{\color{NavyDark}#1}\par\smallskip
+      #2
+      \vspace{4pt}
+    \end{minipage}
+  }\par\medskip
+}
+
+\newcommand{\alerte}[2]{%
+  \par\medskip
+  \noindent\fcolorbox{AmberAccent!60}{WarmBg}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{4pt}
+      \textbf{\color{AmberAccent}#1}\par\smallskip
+      #2
+      \vspace{4pt}
+    \end{minipage}
+  }\par\medskip
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{SoftBg},
+  frame=single,
+  rulecolor=\color{BorderGray},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ============================================================================
+% PAGE DE TITRE
+% ============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\small\bfseries\color{TealAccent} UNIVERSITÉ MOHAMMED PREMIER (UMP) — OUJDA, MAROC \par}
+  {\small\color{TextMuted} Module : Efficacité Énergétique \par}
+  \vspace{1.2cm}
+
+  {\Huge\bfseries\color{NavyDark} Guide Explicatif des Scripts Python,\\Mesures Climatiques et Graphiques\par}
+  \vspace{0.6cm}
+  {\Large\color{TextMuted} Simulation numérique prévisionnelle du Bâtiment Résidanat (R+2)\par}
+
+  \vspace{1.2cm}
+  \noindent\fcolorbox{BorderGray}{SoftBg}{%
+    \begin{minipage}{0.92\textwidth}
+      \vspace{6pt}
+      \textbf{\color{NavyDark}Objectif de ce document}\par\smallskip
+      Ce guide explique, dans un langage clair d'ingénieur énergéticien (sans jargon informatique inutile), le rôle exact de chaque script Python présent dans le projet : comment les données techniques du CPS et des plans sont vérifiées, comment la météo réelle d'Oujda est traitée, comment les équations thermiques sont calculées heure par heure, et comment chaque graphique du tableau de bord est construit.
+      \vspace{6pt}
+    \end{minipage}
+  }
+
+  \vspace{1.2cm}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Paramètre du bâtiment} & \textbf{Valeur de référence} \\
+    \midrule
+    Localisation & Oujda (34° 39' 02'' N, 1° 54' 33'' O · Alt. 613 m) \\
+    Type d'étude & Simulation prévisionnelle en phase conception (pas de relevés réels) \\
+    Architecture & R+2 (3 niveaux), hauteur sous plafond retenue : 3,2 m (total 9,6 m) \\
+    Surfaces & 3\,905 m² de référence (BPU) · 2\,220 m² de locaux zonés actifs (104 locaux) \\
+    Hébergement & 100 chambres (200 résidents) — \textbf{0 climatisation dans les chambres} \\
+    Enveloppe clé & Murs $R \ge 1{,}60$ · Toiture $R \ge 1{,}75$ · Vitrage retenu 480 m² ($U_w = 1{,}5$) \\
+    Bilan CPS préliminaire & 224,98 MWh/an (57,6 kWh/m²/an · 103,1 kW appelés) \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small\color{TextMuted} Document généré à partir des scripts et données vérifiés du dépôt du projet.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECTION 1
+% ============================================================================
+\section{Vue d'ensemble : comment fonctionne la chaîne de calcul ?}
+
+Dans un projet de simulation thermique du bâtiment, le rôle de Python n'est pas de remplacer l'ingénieur énergéticien, mais d'\textbf{automatiser les tâches répétitives et d'éviter les erreurs de recopie} (erreur sur une surface, chambre climatisée par oubli, unité mélangée entre W et kW, ou données météo mal alignées).
+
+Le projet suit une chaîne logique en 4 étapes :
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Collecte des sources réelles} : les documents du bâtiment (CPS, classeurs Excel de métrés thermiques et électriques, plans architecturaux PDF P001 à P007) et les mesures météorologiques réelles d'Oujda (station WMO 60115).
+  \item \textbf{Préparation et contrôle qualité (Python)} : génération du fichier d'entrée normalisé (\path{UMP_Oujda_zones_entree_simulation.xlsx}), vérification automatique des 104 locaux et préparation des courbes météo horaires.
+  \item \textbf{Calcul physique dynamique (équations thermiques)} : calcul des coefficients $U$ complets des parois et résolution heure par heure (8\,760 heures) du bilan thermique du bâtiment.
+  \item \textbf{Restitution visuelle (graphiques et 3D)} : affichage des courbes de température, besoins mensuels, bilans électriques et comparaison de 5 scénarios d'amélioration énergétique.
+\end{enumerate}
+
+\subsection{Inventaire complet des scripts Python du projet}
+
+Le dépôt contient 11 scripts Python, regroupés par utilité pratique :
+
+\begin{table}[h!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X l}
+\toprule
+\normalfont\textbf{Script Python} & \textbf{Rôle expliqué simplement} & \textbf{Famille} \\
+\midrule
+scripts/build\_deliverables.py & Crée le classeur Excel d'entrée (6 feuilles, 104 zones) et le fichier CSV météo 8\,760 h. & Données \\
+demarrage\_simulation\_UMP\_Oujda.py & Vérifie la cohérence des 104 locaux, calcule les volumes et exporte 6 tableaux CSV propres. & Contrôle \\
+scripts/build\_web\_data.py & Calcule les moyennes mensuelles, degrés-jours (DJU/DJF) et irradiation d'Oujda (2025 + 2026). & Météo \\
+tests/test\_simulation.py & Vérifie automatiquement qu'aucune règle énergétique n'a été cassée après une modification. & Contrôle \\
+\midrule
+scripts/crop\_plans.py & Découpe les plans PDF de l'architecte (P001 à P007) en images alignées au pixel près. & Plans \\
+scripts/build\_story\_textures.py & Prépare les calques de plans (lignes bleues, revêtements RDC, plan de masse) pour la vue 3D. & Plans \\
+scripts/palette\_from\_render.py & Extrait les couleurs dominantes du rendu de l'architecte pour harmoniser l'interface. & Visuel \\
+scripts/extract\_video\_frames.py & Extrait quelques images de vidéos de référence design (outil d'aide graphique). & Visuel \\
+scripts/shoot\_story.py & Prend des captures d'écran automatiques de la page web (PC et mobile) pour vérifier l'affichage. & Visuel \\
+scripts/shoot\_inspect.py & Vérifie par capture d'écran le clic sur la façade, la toiture et les brise-soleil en 3D. & Visuel \\
+scripts/shoot\_period.py & Vérifie par capture d'écran les sélecteurs d'année et de mois sur les graphiques climatiques. & Visuel \\
+\bottomrule
+\end{tabularx}
+\caption{Vue d'ensemble des 11 scripts Python du projet.}
+\end{table}
+
+% ============================================================================
+% SECTION 2
+% ============================================================================
+\clearpage
+\section{Création du fichier d'entrée Excel}
+\noindent{\small\color{TextMuted}\textbf{Script :} \texttt{scripts/build\_deliverables.py}}\par\smallskip
+
+Avant de simuler un bâtiment, il faut rassembler toutes ses caractéristiques dans un seul tableau structuré. C'est le rôle de \texttt{scripts/build\_deliverables.py}, qui fabrique automatiquement le fichier téléchargeable \textbf{\texttt{UMP\_Oujda\_zones\_entree\_simulation.xlsx}}.
+
+\subsection{Ce que contient chacune des 6 feuilles Excel}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Feuille 1 — \texttt{Groupes\_zones}} : regroupe les 20 familles de locaux du bâtiment (par exemple : \emph{12 chambres RDC Sud de 20 m²}, \emph{2 salles d'étude RDC Sud de 57,5 m²}, \emph{20 chambres ETG 2 Sud de 20 m²}). Les surfaces totales et les volumes sont calculés par de vraies formules Excel.
+  \item \textbf{Feuille 2 — \texttt{Zones\_individuelles}} : déplie les 20 groupes en \textbf{104 lignes individuelles}, numérotées de \texttt{Z001} à \texttt{Z104}. Chaque local dispose de son niveau, sa surface au sol, sa hauteur (3,2 m), son volume, son orientation, son nombre d'occupants, ses surfaces de toiture ou de dallage, ses équipements CVC et le statut de la donnée.
+  \item \textbf{Feuille 3 — \texttt{Donnees\_enveloppe}} : reprend les données vérifiées du CPS (2\,785 m² de murs double cloison, 1\,381 m² de toiture-terrasse, 1\,047 m² de dallage bas, 480 m² de vitrages PVC $U_w = 1{,}5$ et $U_g = 1{,}1\ \text{W/(m}^2\cdot\text{K)}$).
+  \item \textbf{Feuille 4 — \texttt{Parametres\_simulation}} : rassemble les paramètres généraux (localisation Oujda, altitude 613 m, consignes 20 °C / 26 °C, $\text{COP} = 3{,}6$, $\text{EER} = 3{,}2$, débits VMC 5\,416 m³/h + air neuf 3\,000 m³/h, infiltration 0,35 vol/h). Les lignes surlignées en jaune indiquent clairement les \textbf{hypothèses}.
+  \item \textbf{Feuille 5 — \texttt{Synthese\_surfaces}} : calcule automatiquement par formules \texttt{NB.SI} et \texttt{SOMME.SI} les surfaces et volumes par niveau (RDC : 700 m², ETG 1 : 760 m², ETG 2 : 760 m²) et par type de pièce (100 chambres = 2\,000 m², 2 salles d'étude = 115 m², 2 salles à manger = 105 m²), en rappelant la différence avec les 3\,905 m² de référence globale.
+  \item \textbf{Feuille 6 — \texttt{Parametres\_a\_completer}} : liste par ordre de priorité (Haute, Moyenne, Basse) toutes les données encore absentes des plans ou du CPS.
+\end{itemize}
+
+\alerte{Pourquoi 232 cases de façades sont-elles laissées vides (en rouge clair) ?}{%
+Les plans architecturaux fournis (P001 à P007) ne comportent pas de cotes numériques sur les murs extérieurs. Par rigueur scientifique, le script met \texttt{0} sur les orientations non exposées (par exemple façade Nord pour une chambre Sud), mais \textbf{laisse volontairement vides} les surfaces de murs et de vitrages sur les façades exposées : 104 locaux $\times$ 2 (mur + vitrage) + 12 chambres d'angle ayant une seconde façade $\times$ 2 = \textbf{232 cellules à compléter} à partir de plans cotés. Le script n'invente jamais une mesure manquante.}
+
+Le même script convertit également le fichier météo brut d'Oujda en tableau CSV lisible pour tableur (\path{data/oujda_hourly_weather_2025.csv}, 8\,760 lignes horaires) et place une copie de chaque livrable dans \path{public/downloads/} pour le téléchargement direct depuis le site web.
+
+% ============================================================================
+% SECTION 3
+% ============================================================================
+\section{Vérification qualité avant simulation}
+\noindent{\small\color{TextMuted}\textbf{Script :} \texttt{demarrage\_simulation\_UMP\_Oujda.py}}\par\smallskip
+
+Ce script est le \textbf{contrôleur technique} du projet. Il lit le classeur Excel avec les bibliothèques Python \texttt{pandas}, \texttt{numpy} et \texttt{openpyxl}, puis vérifie automatiquement 6 règles impératives avant d'autoriser la suite :
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Inventaire exact} : vérifie que la feuille \texttt{Zones\_individuelles} contient bien \textbf{104 locaux} (dont exactement 100 chambres).
+  \item \textbf{Contrôle de surface} : vérifie que la somme des surfaces des locaux listés vaut exactement \textbf{2\,220,0 m²} (sans la confondre avec la surface globale de 3\,905 m² qui inclut couloirs, sanitaires et locaux techniques).
+  \item \textbf{Hauteur et recalcul indépendant des volumes} : vérifie que chaque local a une hauteur de \textbf{3,2 m}, puis recalcule directement $V = S \times h$ en Python (total vérifié : \textbf{7\,104,0 m³}) afin de ne pas dépendre d'un cache Excel.
+  \item \textbf{Occupation des chambres} : vérifie que chaque chambre compte bien \textbf{2 occupants} (soit 200 résidents au total). Les salles d'étude (25 pers.) et salles à manger (50 pers.) sont marquées comme \emph{non additives} car ce sont les mêmes étudiants qui se déplacent.
+  \item \textbf{Interdiction de climatiser les chambres} : vérifie que la colonne \texttt{Systeme\_refroidissement} des 100 chambres contient bien « Aucun / non climatisé ». Si une seule chambre était climatisée par erreur, le script bloque et affiche une erreur critique.
+  \item \textbf{Recensement des données manquantes} : compte précisément les 232 cellules de façades manquantes et affiche un \textbf{arrêt conforme} (il refuse de produire un bilan énergétique « définitif » tant que ces surfaces ne sont pas saisies).
+\end{enumerate}
+
+\encadre{Fichiers exportés automatiquement dans \texttt{outputs\_preparation/}}{%
+En fin d'exécution, le script génère 6 fichiers CSV propres prêts pour l'analyse ou pour un tableur :
+\texttt{zones\_individuelles\_104.csv}, \texttt{synthese\_par\_niveau.csv}, \texttt{synthese\_par\_type.csv}, \texttt{cellules\_manquantes.csv}, \texttt{donnees\_enveloppe.csv} et \texttt{parametres\_simulation.csv}.}
+
+% ============================================================================
+% SECTION 4
+% ============================================================================
+\section{Traitement des mesures climatiques d'Oujda}
+\noindent{\small\color{TextMuted}\textbf{Script :} \texttt{scripts/build\_web\_data.py}}\par\smallskip
+
+Une simulation thermique fiable dépend directement du climat local. Ce script traite les mesures réelles d'Oujda (coordonnées du campus UMP : 34,6506° N, -1,9092° E, altitude 613 m, station WMO 60115 Oujda-Angads) issues de deux jeux de données réels :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Année complète 2025 au pas horaire (8\,760 heures)} : température de l'air extérieur $T_{\text{ext}}$ (°C), humidité relative HR (\%), rayonnement solaire global horizontal GHI (W/m²), direct normal DNI (W/m²), diffus DHI (W/m²) et vitesse du vent. Extrêmes constatés : $T_{\min} = -2{,}1\,^\circ\text{C}$, $T_{\max} = 40{,}8\,^\circ\text{C}$, pic solaire $\text{GHI}_{\max} = 989\ \text{W/m}^2$.
+  \item \textbf{Suivi réel 2026 (Janvier à Novembre 2026)} : températures journalières minimales, moyennes et maximales, ainsi que l'énergie solaire journalière (en MJ/m²), permettant de comparer l'année 2026 en cours avec la référence 2025 (en complément du lien Infoclimat WMO 60115).
+\end{itemize}
+
+\subsection{Calculs effectués par le script pour les graphiques climatiques}
+
+Pour chaque mois de l'année, le script Python calcule 4 indicateurs classiques en génie énergétique :
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Températures mensuelles} : moyenne, minimum et maximum des heures du mois.
+  \item \textbf{Degrés-jours de chauffage ($\text{DJU}_{18}$)} : pour chaque jour $j$ de température moyenne $T_{\text{jour},j}$, on additionne les écarts sous 18 °C :
+  \[
+    \text{DJU}_{18} = \sum_{j} \max\!\left(0,\; 18 - T_{\text{jour},j}\right)
+  \]
+  Plus ce chiffre est élevé, plus le besoin de chauffage hivernal est important.
+  \item \textbf{Degrés-jours de climatisation ($\text{DJF}_{24}$)} : symétriquement, on additionne les dépassements au-dessus de 24 °C :
+  \[
+    \text{DJF}_{24} = \sum_{j} \max\!\left(0,\; T_{\text{jour},j} - 24\right)
+  \]
+  \item \textbf{Irradiation solaire mensuelle (kWh/m²)} :
+  \begin{itemize}
+    \item Sur les données horaires 2025 (en W/m² pendant 1 h = Wh/m²) : on fait la somme des heures du mois et on divise par 1\,000 pour obtenir des $\text{kWh/m}^2$.
+    \item Sur les données journalières 2026 (en $\text{MJ/m}^2$) : on divise la somme par $3{,}6$ (car $1\ \text{kWh} = 3{,}6\ \text{MJ}$).
+  \end{itemize}
+\end{enumerate}
+
+L'ensemble est enregistré dans un fichier léger (\texttt{public/data/oujda-weather.json}, 212 Ko) afin que le site web puisse charger les 8\,760 heures instantanément et recalculer toute la simulation dès que l'utilisateur bouge un curseur.
+
+% ============================================================================
+% SECTION 5
+% ============================================================================
+\section{Équations thermiques et construction des graphiques}
+
+Le moteur de simulation thermique (\texttt{src/engine/thermalEngine.ts}) applique exactement les équations physiques spécifiées dans le cahier des charges (\texttt{project.txt}, §9). Voici comment chaque grandeur physique est calculée, en termes simples.
+
+\subsection{Calcul du coefficient \texorpdfstring{$U$}{U} complet des parois}
+
+On ne prend jamais uniquement la résistance de l'isolant. Pour chaque couche $i$ d'épaisseur $e_i$ (en m) et de conductivité thermique $\lambda_i$ (en $\text{W/(m}\cdot\text{K)}$) :
+\[
+  R_i = \frac{e_i}{\lambda_i}, \qquad
+  R_{\text{tot}} = R_{si} + \sum_{i} R_i + R_{se}, \qquad
+  U = \frac{1}{R_{\text{tot}}}
+\]
+Les résistances superficielles suivent la norme NM ISO 6946 :
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Murs extérieurs} (double cloison briques 8T + laine de roche $R \ge 1{,}60$ + briques 8T + enduits) : $R_{si} = 0{,}13$, $R_{se} = 0{,}04\ \text{m}^2\cdot\text{K/W}$.
+  \item \textbf{Toiture-terrasse} (dalots béton + étanchéité SBS + isolant $R \ge 1{,}75$ + forme de pente + corps creux 15+5 + faux plafond) : $R_{si} = 0{,}10$, $R_{se} = 0{,}04\ \text{m}^2\cdot\text{K/W}$.
+  \item \textbf{Dallage bas RDC} (granito + BA 13 cm + hérissonnage 20 cm) : $R_{si} = 0{,}17$ et résistance de couplage au sol $R_{\text{sol}} = 0{,}50\ \text{m}^2\cdot\text{K/W}$.
+  \item \textbf{Fenêtres PVC double vitrage} (480 m² retenus) : $U_w = 1{,}5\ \text{W/(m}^2\cdot\text{K)}$ ($U_g = 1{,}1$).
+\end{itemize}
+
+\subsection{Bilan thermique dynamique heure par heure (méthode d'Euler)}
+
+À chaque heure de l'année (de l'heure 1 à l'heure 8\,760), le modèle calcule quatre flux thermiques en Watts (W) pour 4 zones représentatives du bâtiment (\emph{Chambre ETG 2 Sud sous toiture}, \emph{Chambre ETG 1 Nord}, \emph{Salle d'étude RDC Sud} et \emph{Salle à manger RDC Nord}) :
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Pertes par transmission à travers l'enveloppe} :
+  \[
+    Q_{\text{trans}} = \left(U_{\text{mur}} A_{\text{mur}} + U_w A_{\text{vitr}} + U_{\text{toit}} A_{\text{toit}} + 0{,}55\, U_{\text{sol}} A_{\text{sol}}\right) (T_{\text{int}} - T_{\text{ext}})
+  \]
+  \item \textbf{Pertes par renouvellement d'air (VMC + infiltrations + surventilation nocturne éventuelle)} :
+  \[
+    Q_{\text{vent}} = \rho_{\text{air}} \, c_p \, \dot{V} \, (T_{\text{int}} - T_{\text{ext}})
+  \]
+  avec $\rho_{\text{air}} = 1{,}2\ \text{kg/m}^3$, $c_p = 1\,005\ \text{J/(kg}\cdot\text{K)}$ et $\dot{V}$ le débit d'air en $\text{m}^3/\text{s}$ (débit en $\text{m}^3/\text{h}$ divisé par $3\,600$).
+  \item \textbf{Apports internes} : chaleur dégagée par les occupants ($N \times 70\ \text{W}$ sensible modulé par le planning horaire), l'éclairage et les appareils branchés.
+  \item \textbf{Apports solaires par les vitrages} : proportionnels au rayonnement solaire mesuré à Oujda, à la surface vitrée, au facteur solaire du verre ($g$, par défaut 0,58) et au coefficient de masquage des brise-soleil (par défaut 35 \% bloqué).
+\end{enumerate}
+
+La température intérieure $T_{\text{int}}$ évolue ensuite selon l'inertie thermique $C_{\text{th}}$ de la pièce (construction lourde béton/briques $\approx 165\ \text{kJ/(m}^2\cdot\text{K)}$) par pas de temps $\Delta t = 1\,800\ \text{s}$ (2 sous-pas de 30 minutes par heure pour garantir la stabilité numérique) :
+\[
+  T_{\text{int}}(t + \Delta t) = T_{\text{int}}(t) + \frac{\Delta t}{C_{\text{th}}} \left( Q_{\text{solaire}} + Q_{\text{internes}} + Q_{\text{chauffage}} - Q_{\text{refroidissement}} - Q_{\text{trans}} - Q_{\text{vent}} \right)
+\]
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Dans les 100 chambres (non climatisées)} : $Q_{\text{refroidissement}} = 0$ en permanence. La température évolue librement, ce qui permet de mesurer le pic estival ($T_{\max}$) et le nombre d'heures d'inconfort au-dessus de $28\,^\circ\text{C}$.
+  \item \textbf{Dans les locaux collectifs (salles d'étude, réfectoires)} : lorsque la pièce est occupée et que $T_{\text{int}}$ sort de la plage $[20\,^\circ\text{C},\; 26\,^\circ\text{C}]$, le modèle calcule exactement la puissance thermique $Q_{\text{chauffage}}$ ou $Q_{\text{refroidissement}}$ nécessaire pour maintenir la consigne.
+\end{itemize}
+
+\subsection{Passage des besoins thermiques à la consommation électrique}
+
+Le modèle distingue toujours l'énergie thermique utile ($\text{kWh}_{\text{th}}$) de l'électricité réellement consommée au compteur ($\text{kWh}_{\text{el}}$) grâce aux rendements des pompes à chaleur (classe A+/A++ au CPS) :
+\[
+  E_{\text{chauffage,el}} = \frac{E_{\text{chauffage,th}}}{\text{COP}} \quad (\text{COP} = 3{,}6),
+  \qquad
+  E_{\text{refroidissement,el}} = \frac{E_{\text{refroidissement,th}}}{\text{EER}} \quad (\text{EER} = 3{,}2)
+\]
+
+\subsection{Comment lire chaque graphique du site web}
+
+\begin{table}[ht!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+Graphique & Données utilisées & Interprétation pour l'ingénieur énergéticien \\
+\midrule
+Climat réel d'Oujda (2025 \& 2026) & \texttt{oujda-weather.json} (WMO 60115) & Superpose les températures moyennes/max 2025, le suivi réel 2026 et l'irradiation solaire mensuelle (kWh/m²). Met en évidence la forte amplitude thermique semi-aride. \\
+Courbe horaire Euler (Août / Janvier) & Simulation horaire 7 jours (168 h) & Compare $T_{\text{ext}}$ avec $T_{\text{int}}$ d'une chambre ETG 2 Sud (sous toiture), d'une chambre ETG 1 Nord et d'une salle d'étude climatisée. Visualise immédiatement la surchauffe d'été en R+2. \\
+Besoins mensuels thermiques vs élec. & Agrégation mensuelle des locaux collectifs & Barres semi-transparentes = besoins thermiques ($\text{kWh}_{\text{th}}$) ; courbes pleines = consommation électrique réelle ($\text{kWh}_{\text{el}}$) après division par COP et EER. \\
+Bilan annuel des flux (MWh/an) & Somme horaire des 4 flux sur 104 zones & Compare le poids relatif des pertes (transmission vs ventilation) et des apports (solaires vs internes) pour identifier les leviers prioritaires. \\
+Comparaison des 5 scénarios & 5 exécutions complètes 8\,760 h & Met côte à côte la base CPS, l'isolation RTCM+, les brise-soleil + vitrage solaire, la surventilation nocturne passive et le bouquet complet (gains en \% élec. CVC et heures $> 28\,^\circ\text{C}$). \\
+Bilan préliminaire CPS (224,98 MWh/an) & \texttt{hypo de consmm.xlsx} (9 postes) & Classe les postes électriques (éclairage 25,4 \%, prises 21,5 \%, clim 14,5 \%, cuisine 14 \%, etc.) avec interrupteur pour isoler les placeholders cuisine/chambre froide. \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondance entre les graphiques de l'interface et les calculs physiques sous-jacents.}
+\end{table}
+
+% ============================================================================
+% SECTION 6
+% ============================================================================
+\clearpage
+\section{Scripts de préparation des plans, du visuel et des tests}
+
+En plus des 3 scripts énergétiques principaux, le dépôt inclut des scripts utilitaires qui garantissent la fidélité visuelle et la fiabilité du projet :
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{\texttt{scripts/crop\_plans.py}} : lit les rendus haute résolution des 6 planches PDF de l'architecte (P001, P003 à P007), détecte automatiquement les bordures exactes du bâtiment et recadre chaque niveau à la même résolution (1\,900 $\times$ 416 px pour le RDC, 1\,900 $\times$ 410 px pour R+1/R+2). Cet alignement au pixel près permet l'effet \emph{lentille X-Ray} qui superpose le plan d'électricité (P004/P006) exactement sur les pièces du plan d'architecture (P001/P003). Il extrait également la perspective 3D officielle et le plan de masse.
+  \item \textbf{\texttt{scripts/build\_story\_textures.py}} : transforme ces plans recadrés en textures prêtes pour la scène 3D (plan filaire sur fond sombre pour la phase esquisse, revêtements colorés du RDC sur la dalle avant l'élévation des murs).
+  \item \textbf{\texttt{scripts/palette\_from\_render.py}} et \textbf{\texttt{scripts/extract\_video\_frames.py}} : outils de design utilisés une fois en amont pour extraire la palette de couleurs réelles du rendu architectural (pierre claire, bois des lamelles, piste bleue du complexe sportif) et analyser des références visuelles.
+  \item \textbf{\texttt{tests/test\_simulation.py}} : batterie de tests automatisés qui vérifie en une seconde que le classeur Excel comporte ses 6 feuilles, 104 locaux, 2\,220 m², hauteur 3,2 m, 2 occupants/chambre, 0 climatisation en chambre, 8\,760 heures météo et toutes les images de plans requises.
+  \item \textbf{\texttt{scripts/shoot\_story.py}}, \textbf{\texttt{shoot\_inspect.py}}, \textbf{\texttt{shoot\_period.py}} : pilotent un navigateur sans interface (Playwright) pour photographier automatiquement chaque étape de la construction 3D et chaque graphique afin de vérifier qu'aucun texte ne déborde et qu'aucune erreur n'apparaît.
+\end{itemize}
+
+% ============================================================================
+% SECTION 7
+% ============================================================================
+\section{Mode d'emploi pratique et points clés pour la soutenance}
+
+\subsection{Exécuter les scripts Python pas à pas}
+
+Depuis le dossier du projet (\texttt{c:\textbackslash Users\textbackslash OMEN\textbackslash Desktop\textbackslash ouma}), l'environnement virtuel \texttt{.venv} contient déjà \texttt{pandas}, \texttt{numpy}, \texttt{openpyxl} et \texttt{Pillow}. Trois commandes suffisent :
+
+\begin{lstlisting}
+# 1. Regenerer le classeur Excel d'entree (6 feuilles) et le CSV meteo 8760 h
+.\.venv\Scripts\python.exe scripts\build_deliverables.py
+
+# 2. Lancer la verification des 104 locaux et exporter les 6 tableaux CSV
+.\.venv\Scripts\python.exe demarrage_simulation_UMP_Oujda.py
+
+# 3. Executer la suite de tests automatiques de coherence
+.\.venv\Scripts\python.exe tests\test_simulation.py
+\end{lstlisting}
+
+Pour mettre à jour les données climatiques JSON utilisées par les graphiques web :
+\begin{lstlisting}
+.\.venv\Scripts\python.exe scripts\build_web_data.py
+\end{lstlisting}
+
+\subsection{Les 6 écarts inter-documents à mentionner au professeur}
+
+L'analyse croisée des documents techniques par les scripts a mis en évidence 6 écarts documentés de façon transparente (un point fort en soutenance académique) :
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Surface vitrée} : \textbf{480,00 m²} retenus (CPS BPU et cahier des charges) contre 488,32 m² par somme détaillée des 336 menuiseries F1–P2 (+1,7 \%) et 483,98 m² au cartouche des plans.
+  \item \textbf{Climatisation des chambres} : \textbf{0 appareil} au bordereau CPS (20 unités collectives uniquement), alors qu'une feuille du classeur \texttt{Donnees\_Thermiques} mentionnait par erreur des splits en chambres.
+  \item \textbf{Zone climatique RTCM} : \texttt{Donnees\_Thermiques} cite la zone Z2 par défaut pour Oujda, tandis que \texttt{Zonages.xlsx} indique Z3. L'utilisation des données horaires réelles WMO 60115 lève toute ambiguïté climatique.
+  \item \textbf{Capacité ECS solaire (CESI)} : le bordereau CPS (Prix 204–205) prévoit $1 \times 500\ \text{L} + 2 \times 300\ \text{L}$ (1\,100 L solaire), contre $2 \times 500\ \text{L} + 2 \times 300\ \text{L}$ mentionnés dans un tableau récapitulatif.
+  \item \textbf{Brise-soleil de façade} : décrits en « lamelles bois » (2\,250 ml) sur les plans P007 et en « brise-soleil métallique » (250 m²) dans le CPS.
+  \item \textbf{Occupation par chambre} : \textbf{2 personnes/chambre} (200 résidents) retenues dans \texttt{project.txt} et la feuille \texttt{Occupants}, contre une cellule résiduelle à 1,0 pers./chambre dans l'onglet \texttt{Hypothèses}.
+\end{enumerate}
+
+\end{document}

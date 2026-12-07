@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11130c" />
+    <title>Résidanat UMP Oujda · construire le bâtiment, simuler son année</title>
+    <meta
+      name="description"
+      content="Simulation énergétique prévisionnelle de la résidence universitaire R+2 de l'Université Mohammed Premier, Oujda : construction pas à pas, climat horaire 2025-2026, enveloppe, systèmes et scénarios."
+    />
+    <script>
+      // Apply the saved theme (or the system preference) before first paint
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        if (t === "light") document.documentElement.classList.add("light");
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Architects+Daughter&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="/plans/hero-render.webp" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
